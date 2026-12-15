@@ -7,7 +7,7 @@ Suggested time: 60 minutes. `npm install && npm run dev`
 
 ## Tasks
 1. **Tabs.** Two tabs, "Records" and "Consumer groups". Switching tabs must not reload the records.
-2. **Load data.** Use `fetchRecords()`. Show a loading state.
+2. **Load data.** Use `fetchRecords()` (200 seeded records). Show a loading state.
 3. **Table.** Timestamp (local time), partition, offset, key (`null` if missing) and value.
    Long values must not break the layout.
 4. **New record.** A button opens a modal with key (optional), partition (0 to 2) and value (JSON).
