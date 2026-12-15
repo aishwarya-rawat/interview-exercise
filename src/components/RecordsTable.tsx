@@ -1,6 +1,10 @@
 import { TopicRecord } from '../types';
+import DataTable, { Column } from './DataTable';
+
+// TODO 3: define the columns (timestamp, partition, offset, key, value)
+// and render them with <DataTable />. See the Column type in DataTable.tsx.
+const columns: Column<TopicRecord>[] = [];
 
 export default function RecordsTable({ records }: { records: TopicRecord[] }) {
-  // TODO 3: show timestamp, partition, offset, key and value.
-  return <p className="empty">Table goes here ({records.length} records)</p>;
+  return <DataTable columns={columns} rows={records} getRowKey={(r) => r.id} emptyMessage="No records" />;
 }

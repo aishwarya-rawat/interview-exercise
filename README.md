@@ -8,7 +8,8 @@ Suggested time: 60 minutes. `npm install && npm run dev`
 ## Tasks
 1. **Tabs.** Two tabs, "Records" and "Consumer groups". Switching tabs must not reload the records.
 2. **Load data.** Use `fetchRecords()` (200 seeded records). Show a loading state.
-3. **Table.** Timestamp (local time), partition, offset, key (`null` if missing) and value.
+3. **Table.** Use the generic `DataTable` in `src/components/DataTable.tsx` (already written, don't change its API) and define the columns in `RecordsTable.tsx`.
+   Columns: timestamp (local time), partition, offset, key (`null` if missing) and value.
    Long values must not break the layout.
 4. **New record.** A button opens a modal with key (optional), partition (0 to 2) and value (JSON).
    - Reject invalid JSON with a clear message.
