@@ -13,9 +13,10 @@ interface Props<T> {
   sortKey?: string;
   sortDesc?: boolean;
   onSort?: (key: string) => void;
+  onRowClick?: (row: T) => void;
 }
 
-export default function DataTable<T extends { id: string }>({ columns, rows, sortKey, sortDesc, onSort }: Props<T>) {
+export default function DataTable<T extends { id: string }>({ columns, rows, sortKey, sortDesc, onSort, onRowClick }: Props<T>) {
   return (
     <table>
       <thead>
@@ -34,7 +35,7 @@ export default function DataTable<T extends { id: string }>({ columns, rows, sor
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={row.id}>
+          <tr key={row.id} className={onRowClick ? 'clickable' : ''} onClick={() => onRowClick?.(row)}>
             {columns.map((col) => (
               <td key={col.key}>{col.render(row)}</td>
             ))}

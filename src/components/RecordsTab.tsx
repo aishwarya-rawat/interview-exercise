@@ -3,6 +3,7 @@ import { fetchRecords, produceRecord } from '../api';
 import { TopicRecord } from '../types';
 import DataTable, { Column } from './DataTable';
 import NewRecordModal from './NewRecordModal';
+import RecordDetailsModal from './RecordDetailsModal';
 
 const PAGE_SIZE = 10;
 
@@ -22,6 +23,7 @@ export default function RecordsTab() {
   const [sortDesc, setSortDesc] = useState(true);
   const [page, setPage] = useState(0);
   const [showModal, setShowModal] = useState(false);
+  const [selected, setSelected] = useState<TopicRecord | null>(null);
 
   useEffect(() => {
     fetchRecords().then((data) => {
@@ -75,7 +77,14 @@ export default function RecordsTab() {
         <button className="primary" onClick={() => setShowModal(true)}>New record</button>
       </div>
 
-      <DataTable columns={columns} rows={pageRows} sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
+      <DataTable
+        columns={columns}
+        rows={pageRows}
+        sortKey={sortKey}
+        sortDesc={sortDesc}
+        onSort={handleSort}
+        onRowClick={setSelected}
+      />
 
       <div className="toolbar">
         <span>{sorted.length} records</span>
@@ -86,6 +95,7 @@ export default function RecordsTab() {
         </div>
       </div>
 
+      {selected && <RecordDetailsModal record={selected} onClose={() => setSelected(null)} />}
       {showModal && <NewRecordModal onClose={() => setShowModal(false)} onSubmit={handleCreate} />}
     </>
   );
