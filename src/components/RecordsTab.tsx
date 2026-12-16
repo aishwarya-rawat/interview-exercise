@@ -1,118 +1,92 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchRecords, produceRecord } from '../api';
-import { NewRecord, TopicRecord } from '../types';
-import { SortState, sortRows } from './DataTable';
-import ProduceRecordModal from './ProduceRecordModal';
-import RecordsTable, { recordColumns } from './RecordsTable';
+import { TopicRecord } from '../types';
+import DataTable, { Column } from './DataTable';
+import NewRecordModal from './NewRecordModal';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
+
+const columns: Column<TopicRecord>[] = [
+  { key: 'timestamp', header: 'Timestamp', sortable: true, render: (r) => new Date(r.timestamp).toLocaleString() },
+  { key: 'partition', header: 'Partition', sortable: true, render: (r) => r.partition },
+  { key: 'offset', header: 'Offset', sortable: true, render: (r) => r.offset },
+  { key: 'key', header: 'Key', render: (r) => r.key ?? 'null' },
+  { key: 'value', header: 'Value', render: (r) => r.value },
+];
 
 export default function RecordsTab() {
   const [records, setRecords] = useState<TopicRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [sort, setSort] = useState<SortState | null>({ columnId: 'timestamp', direction: 'desc' });
+  const [search, setSearch] = useState('');
+  const [sortKey, setSortKey] = useState('timestamp');
+  const [sortDesc, setSortDesc] = useState(true);
   const [page, setPage] = useState(0);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    fetchRecords()
-      .then((data) => {
-        if (!cancelled) setRecords(data);
-      })
-      .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Could not load records.');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+    fetchRecords().then((data) => {
+      setRecords(data);
+      setLoading(false);
+    });
   }, []);
 
-  async function handleProduce(input: NewRecord) {
-    const created = await produceRecord(input);
-    setRecords((current) => [created, ...current]);
-    setQuery('');
-    setSort({ columnId: 'timestamp', direction: 'desc' });
+  function handleSort(key: string) {
+    if (key === sortKey) {
+      setSortDesc(!sortDesc);
+    } else {
+      setSortKey(key);
+      setSortDesc(false);
+    }
     setPage(0);
   }
 
-  // Search, then sort, then paginate: the order matters.
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const filtered = needle
-      ? records.filter((r) => `${r.key ?? 'null'} ${r.value}`.toLowerCase().includes(needle))
-      : records;
-    return sortRows(filtered, recordColumns, sort);
-  }, [records, query, sort]);
+  async function handleCreate(input: { partition: number; key: string | null; value: string }) {
+    const created = await produceRecord(input);
+    setRecords([created, ...records]);
+    setShowModal(false);
+  }
 
-  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount - 1);
-  const pageRows = visible.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
-  const from = visible.length === 0 ? 0 : currentPage * PAGE_SIZE + 1;
-  const to = currentPage * PAGE_SIZE + pageRows.length;
+  // 1. search  2. sort  3. pick the current page
+  const filtered = records.filter((r) => `${r.key} ${r.value}`.toLowerCase().includes(search.toLowerCase()));
+
+  const sorted = [...filtered].sort((a, b) => {
+    const x = a[sortKey as keyof TopicRecord] ?? '';
+    const y = b[sortKey as keyof TopicRecord] ?? '';
+    const result = x < y ? -1 : x > y ? 1 : 0;
+    return sortDesc ? -result : result;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const pageRows = sorted.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+  if (loading) return <p>Loading...</p>;
 
   return (
     <>
       <div className="toolbar">
         <input
-          type="search"
           placeholder="Search key or value"
-          aria-label="Search key or value"
-          value={query}
+          value={search}
           onChange={(e) => {
-            setQuery(e.target.value);
+            setSearch(e.target.value);
             setPage(0);
           }}
         />
-        <button type="button" className="btn primary" disabled={loading} onClick={() => setModalOpen(true)}>
-          New record
-        </button>
+        <button className="primary" onClick={() => setShowModal(true)}>New record</button>
       </div>
 
-      {loading ? (
-        <p className="empty">Loading records…</p>
-      ) : error ? (
-        <p className="empty" role="alert">{error}</p>
-      ) : visible.length === 0 ? (
-        <p className="empty">No records match your search.</p>
-      ) : (
-        <>
-          <RecordsTable
-            records={pageRows}
-            sort={sort}
-            onSortChange={(next) => {
-              setSort(next);
-              setPage(0);
-            }}
-          />
-          <div className="toolbar">
-            <span>
-              {from}-{to} of {visible.length}
-            </span>
-            <div className="actions">
-              <button type="button" className="btn" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
-                Previous
-              </button>
-              <span>Page {currentPage + 1} of {pageCount}</span>
-              <button
-                type="button"
-                className="btn"
-                disabled={currentPage + 1 >= pageCount}
-                onClick={() => setPage(currentPage + 1)}
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </>
-      )}
+      <DataTable columns={columns} rows={pageRows} sortKey={sortKey} sortDesc={sortDesc} onSort={handleSort} />
 
-      {modalOpen && <ProduceRecordModal onClose={() => setModalOpen(false)} onSubmit={handleProduce} />}
+      <div className="toolbar">
+        <span>{sorted.length} records</span>
+        <div className="actions">
+          <button disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
+          <span>Page {page + 1} of {totalPages}</span>
+          <button disabled={page + 1 >= totalPages} onClick={() => setPage(page + 1)}>Next</button>
+        </div>
+      </div>
+
+      {showModal && <NewRecordModal onClose={() => setShowModal(false)} onSubmit={handleCreate} />}
     </>
   );
 }

@@ -9,11 +9,7 @@ export default function App() {
       <Tabs
         tabs={[
           { id: 'records', label: 'Records', content: <RecordsTab /> },
-          {
-            id: 'groups',
-            label: 'Consumer groups',
-            content: <ConsumerGroupsTab />,
-          },
+          { id: 'groups', label: 'Consumer groups', content: <ConsumerGroupsTab /> },
         ]}
       />
     </main>
