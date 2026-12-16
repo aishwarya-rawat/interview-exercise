@@ -1,4 +1,4 @@
-import ConsumerGroupsTab from './components/ConsumerGroupsTab';
+import ConfigurationTab from './components/ConfigurationTab';
 import RecordsTab from './components/RecordsTab';
 import Tabs from './components/Tabs';
 
@@ -9,7 +9,7 @@ export default function App() {
       <Tabs
         tabs={[
           { id: 'records', label: 'Records', content: <RecordsTab /> },
-          { id: 'groups', label: 'Consumer groups', content: <ConsumerGroupsTab /> },
+          { id: 'configuration', label: 'Configuration', content: <ConfigurationTab /> },
         ]}
       />
     </main>
