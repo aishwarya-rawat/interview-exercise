@@ -27,3 +27,7 @@ dialog textarea { font-family: ui-monospace, monospace; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
 .error { color: #b91c1c; font-size: 14px; margin: 0; }
 .empty { padding: 48px; text-align: center; color: #71717a; border: 1px dashed #d4d4d8; border-radius: 12px; margin-top: 16px; }
+
+.sort-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.sort-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
+.sort-icon { font-size: 11px; color: #71717a; }

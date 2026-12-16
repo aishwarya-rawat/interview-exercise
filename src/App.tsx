@@ -1,3 +1,4 @@
+import ConsumerGroupsTab from './components/ConsumerGroupsTab';
 import RecordsTab from './components/RecordsTab';
 import Tabs from './components/Tabs';
 
@@ -11,7 +12,7 @@ export default function App() {
           {
             id: 'groups',
             label: 'Consumer groups',
-            content: <p className="empty">Stretch goal: show each consumer group and its lag per partition.</p>,
+            content: <ConsumerGroupsTab />,
           },
         ]}
       />
